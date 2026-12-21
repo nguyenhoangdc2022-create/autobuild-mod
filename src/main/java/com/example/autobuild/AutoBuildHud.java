@@ -44,7 +44,10 @@ public class AutoBuildHud {
         g.drawString(font, "§b§lAUTO BUILD §7| " + AutoBuildMod.getStatusBadge(), x + 6, y + 6, 0xFFFFFF);
         g.drawString(font, "§7Bản vẽ: §f" + AutoBuildMod.getActiveName(), x + 6, y + 18, 0xFFFFFF);
         g.drawString(font, String.format("§7Tốc độ: §a%.1f blk/s §7| ETA: §e%s", bps, eta), x + 6, y + 29, 0xFFFFFF);
-
+        if (ChestRestocker.isActive()) {
+            g.drawString(font, String.format("§eĐã kiểm: %d/%d rương", ChestRestocker.getCheckedCount(), ChestRestocker.getTotalNearbyChests()), x + 6, y + 39, 0xFFFFFF);
+        }
+        
         // Thanh tiến độ Tổng
         g.drawString(font, String.format("§fTổng: §b%d/%d §7(%d%%)", placed, total, percent), x + 6, y + 43, 0xFFFFFF);
         drawBar(g, x + 6, y + 53, width - 12, 5, percent, 0xFF22C55E);
