@@ -215,10 +215,11 @@ public class AutoBuildMod implements ClientModInitializer {
         }
     }
 
-    public static void stopBuilding() {
+       public static void stopBuilding() {
         building = false;
         taskList.clear();
-    }
+        ChestRestocker.stop();
+       }
 
     private static boolean placeBlock(Minecraft client, BuildTask task) {
         if (client.player == null || client.level == null || client.gameMode == null) return false;
@@ -261,8 +262,9 @@ public class AutoBuildMod implements ClientModInitializer {
                     return true;
                 }
             }
-        }
+        }        ChestRestocker.startRestock(client, blockId);
         return false;
+        
     }
 
     // Các hàm lấy dữ liệu cho HUD
