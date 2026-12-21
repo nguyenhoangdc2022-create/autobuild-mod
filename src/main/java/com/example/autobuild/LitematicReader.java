@@ -1,10 +1,10 @@
 package com.example.autobuild;
 
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtSizeTracker;
-import net.minecraft.util.math.BlockPos;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -18,24 +18,24 @@ public class LitematicReader {
     public static List<SchematicBlock> read(File file) throws IOException {
         List<SchematicBlock> blocks = new ArrayList<>();
 
-        NbtCompound root;
+        CompoundTag root;
         try (FileInputStream fis = new FileInputStream(file)) {
-            root = NbtIo.readCompressed(fis, NbtSizeTracker.ofUnlimitedBytes());
+            root = NbtIo.readCompressed(fis, NbtAccounter.unlimitedHeap());
         }
 
-        NbtCompound regions = root.getCompound("Regions");
+        CompoundTag regions = root.getCompoundOrEmpty("Regions");
         if (regions.isEmpty()) return blocks;
 
-        String firstRegionName = regions.getKeys().iterator().next();
-        NbtCompound region = regions.getCompound(firstRegionName);
+        String firstRegionName = regions.keySet().iterator().next();
+        CompoundTag region = regions.getCompoundOrEmpty(firstRegionName);
 
-        NbtCompound size = region.getCompound("Size");
-        int sizeX = Math.abs(size.getInt("x"));
-        int sizeY = Math.abs(size.getInt("y"));
-        int sizeZ = Math.abs(size.getInt("z"));
+        CompoundTag size = region.getCompoundOrEmpty("Size");
+        int sizeX = Math.abs(size.getIntOr("x", 0));
+        int sizeY = Math.abs(size.getIntOr("y", 0));
+        int sizeZ = Math.abs(size.getIntOr("z", 0));
 
-        NbtList palette = region.getList("BlockStatePalette", 10);
-        long[] blockStates = region.getLongArray("BlockStates");
+        ListTag palette = region.getListOrEmpty("BlockStatePalette");
+        long[] blockStates = region.getLongArray("BlockStates").orElse(new long[0]);
 
         int bitsPerEntry = Math.max(2, 32 - Integer.numberOfLeadingZeros(palette.size() - 1));
         long mask = (1L << bitsPerEntry) - 1L;
@@ -46,7 +46,7 @@ public class LitematicReader {
                 for (int x = 0; x < sizeX; x++) {
                     int paletteIndex = getPackedValue(blockStates, index, bitsPerEntry, mask);
                     if (paletteIndex >= 0 && paletteIndex < palette.size()) {
-                        String blockName = palette.getCompound(paletteIndex).getString("Name");
+                        String blockName = palette.getCompoundOrEmpty(paletteIndex).getStringOr("Name", "minecraft:air");
                         if (!blockName.equals("minecraft:air")) {
                             blocks.add(new SchematicBlock(new BlockPos(x, y, z), blockName));
                         }
