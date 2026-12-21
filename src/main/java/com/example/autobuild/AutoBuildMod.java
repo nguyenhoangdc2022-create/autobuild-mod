@@ -99,7 +99,10 @@ public class AutoBuildMod implements ClientModInitializer {
             if (tickCooldown > 0) {
                 tickCooldown--;
                 return;
+            }            if (ChestRestocker.tick(client)) {
+                return;
             }
+            
 
             // Dọn các block đã được đặt sẵn
             Iterator<BuildTask> it = taskList.iterator();
